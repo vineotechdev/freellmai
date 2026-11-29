@@ -18,6 +18,8 @@ export function clearToken(): void {
     localStorage.removeItem('freellmapi_jwt');
     localStorage.removeItem('freellmapi_mother_id');
     localStorage.removeItem('freellmapi_company_name');
+    localStorage.removeItem('freellmapi_api_key');
+    localStorage.removeItem('freellmapi_email');
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem('freellmapi_jwt');
   } catch { /* ignore */ }

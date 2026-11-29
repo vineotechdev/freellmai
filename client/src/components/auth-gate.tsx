@@ -186,11 +186,26 @@ function AuthForm({ mode, onAuthed }: { mode: 'setup' | 'login'; onAuthed: () =>
       if (setupCode) payload.setupCode = setupCode.trim()
 
       const endpoint = '/api/auth/login'
-      const res = await apiFetch<{ token: string; jwtToken?: string }>(endpoint, {
+      const res = await apiFetch<{
+        token: string
+        jwtToken?: string
+        apiKey?: string
+        motherId?: string | number
+        companyName?: string
+        user?: { email?: string; motherId?: string | number; companyName?: string }
+      }>(endpoint, {
         method: 'POST',
         body: JSON.stringify(payload),
       })
-      setToken(res.jwtToken || res.token)
+      const token = res.jwtToken || res.token
+      setToken(token)
+      if (res.apiKey) localStorage.setItem('freellmapi_api_key', res.apiKey)
+      const motherId = res.motherId ?? res.user?.motherId
+      if (motherId != null) localStorage.setItem('freellmapi_mother_id', String(motherId))
+      const companyName = res.companyName ?? res.user?.companyName
+      if (companyName) localStorage.setItem('freellmapi_company_name', companyName)
+      const userEmail = res.user?.email || payload.email
+      if (userEmail) localStorage.setItem('freellmapi_email', userEmail)
       onAuthed()
     } catch (err: any) {
       if ((err as ApiError).code === 'setup_code_required') {
@@ -808,7 +823,64 @@ export function ChangeCredentialsModal({ mode, onClose }: ChangeCredentialsModal
 export function useAuthStatus() {
   return useQuery<AuthStatus>({
     queryKey: ['auth-status'],
-    queryFn: () => apiFetch('/api/auth/status'),
+    queryFn: async () => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('freellmapi_dashboard_token') : null
+      let statusData: any = null
+      try {
+        statusData = await apiFetch<AuthStatus>('/api/auth/status')
+      } catch (err) {
+        console.warn('[auth-status] failed to fetch /api/auth/status', err)
+      }
+
+      if (statusData && typeof statusData.authenticated === 'boolean') {
+        if (statusData.authenticated) {
+          if (statusData.apiKey) localStorage.setItem('freellmapi_api_key', statusData.apiKey)
+          if (statusData.motherId) localStorage.setItem('freellmapi_mother_id', String(statusData.motherId))
+          if (statusData.companyName) localStorage.setItem('freellmapi_company_name', statusData.companyName)
+          if (statusData.email) localStorage.setItem('freellmapi_email', statusData.email)
+        }
+        return statusData
+      }
+
+      // Fallback: If we have a stored JWT token in localStorage, decode and inspect validity
+      if (token) {
+        try {
+          const parts = token.split('.')
+          if (parts.length === 3) {
+            const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')))
+            const now = Math.floor(Date.now() / 1000)
+            if (!payload.exp || payload.exp > now) {
+              const motherId = payload.motherId || payload.mother_id || localStorage.getItem('freellmapi_mother_id')
+              const companyName = payload.companyName || payload.company_name || localStorage.getItem('freellmapi_company_name')
+              const email = payload.email || payload.sub || localStorage.getItem('freellmapi_email')
+              const apiKey = localStorage.getItem('freellmapi_api_key')
+
+              return {
+                needsSetup: false,
+                authenticated: true,
+                email: email || null,
+                motherId: motherId ? String(motherId) : null,
+                companyName: companyName || null,
+                apiKey: apiKey || null,
+                desktop: false,
+              }
+            }
+          }
+        } catch (e) {
+          console.error('[auth-status] failed to parse local JWT token', e)
+        }
+      }
+
+      return {
+        needsSetup: false,
+        authenticated: false,
+        email: null,
+        motherId: null,
+        companyName: null,
+        apiKey: null,
+        desktop: false,
+      }
+    },
     staleTime: 30_000,
   })
 }
