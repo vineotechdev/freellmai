@@ -39,8 +39,10 @@ export function DecisionRoutingPopover({ status, onSave, saving }: {
     queryFn: () => apiFetch('/api/decisions/models'),
   })
   const choices = models.filter(m => m.enabled).sort((a, b) => a.priority - b.priority || a.id - b.id)
-  const total = PICKS.reduce((n, p) => n + (status.counts[p.key] ?? 0), 0)
-  const fallbacks = Object.values(status.fallbacks).reduce((n, v) => n + (v ?? 0), 0)
+  const counts = status?.counts ?? { smartest: 0, fastest: 0, balanced: 0, reliable: 0 }
+  const fallbacksObj = status?.fallbacks ?? {}
+  const total = PICKS.reduce((n, p) => n + (counts[p.key] ?? 0), 0)
+  const fallbacks = Object.values(fallbacksObj).reduce((n, v) => n + (v ?? 0), 0)
 
   function apply() {
     onSave({ decisionModel: model, decisionMinProbability: minPercent / 100 })

@@ -198,10 +198,11 @@ export default function FallbackPage() {
   // renders once per landing query plus once per 15s poll — was a large part of
   // the "absurdly slow" feel on big catalogs.
   const scoreById = useMemo(
-    () => new Map((routing?.scores ?? []).map(s => [s.modelDbId, s])),
+    () => new Map((Array.isArray(routing?.scores) ? routing.scores : []).map(s => [s.modelDbId, s])),
     [routing?.scores],
   )
-  const allEntries = useMemo(() => localEntries ?? entries, [localEntries, entries])
+  const safeEntries = Array.isArray(entries) ? entries : []
+  const allEntries = useMemo(() => localEntries ?? safeEntries, [localEntries, safeEntries])
   const configured = useMemo(() => allEntries.filter(e => e.keyCount > 0), [allEntries])
   const unconfiguredPlatforms = useMemo(
     () => [...new Set(allEntries.filter(e => e.keyCount === 0).map(e => e.platform))],

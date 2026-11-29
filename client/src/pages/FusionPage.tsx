@@ -91,13 +91,13 @@ export default function FusionPage() {
 
   // Hydrate local state from the server once it loads.
   useEffect(() => {
-    if (!data) return
-    setMode(data.config.mode)
-    setModels(data.config.models)
+    if (!data?.config) return
+    setMode(data.config.mode ?? 'auto')
+    setModels(Array.isArray(data.config.models) ? data.config.models : [])
     setJudge(data.config.judge ?? JUDGE_AUTO)
-    setK(data.config.k)
-    setStrategy(data.config.strategy)
-    setExposePanel(data.config.expose_panel)
+    setK(data.config.k ?? 4)
+    setStrategy(data.config.strategy ?? 'synthesize')
+    setExposePanel(data.config.expose_panel ?? false)
   }, [data])
 
   const maxK = data?.maxK ?? 8
@@ -117,9 +117,9 @@ export default function FusionPage() {
     expose_panel: exposePanel,
   }
 
-  const hasChanges = !!data && JSON.stringify({
-    ...data.config,
-    judge: data.config.judge ?? null,
+  const hasChanges = Boolean(data?.config) && JSON.stringify({
+    ...data?.config,
+    judge: data?.config?.judge ?? null,
   }) !== JSON.stringify(draft)
 
   const toggleModel = (modelId: string) => {

@@ -125,12 +125,13 @@ export function SearchEnginesView() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['search-engines'] }),
   })
 
-  const ordered = engines
+  const safeEngines = Array.isArray(engines) ? engines : []
+  const ordered = safeEngines
     .slice()
     .sort((a, b) => a.priority - b.priority || a.displayName.localeCompare(b.displayName))
-  const chain = engineChain(engines)
+  const chain = engineChain(safeEngines)
   const positions = new Map(chain.map((e, i) => [e.id, i + 1]))
-  const total = engines.reduce((n, e) => n + e.searchesThisMonth, 0)
+  const total = safeEngines.reduce((n, e) => n + e.searchesThisMonth, 0)
 
   return (
     <div>
@@ -143,7 +144,7 @@ export function SearchEnginesView() {
           {t('search.agentsHint')}
         </p>
 
-        {engines.length > 0 && (
+        {safeEngines.length > 0 && (
           <UsageSummaryCard
             unit="requests"
             total={total}

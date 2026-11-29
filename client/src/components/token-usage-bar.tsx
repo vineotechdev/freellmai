@@ -13,7 +13,9 @@ const LEGEND_COLLAPSED_PX = 126
 // each model's own page instead.
 export function TokenUsageBar({ data }: { data: TokenUsageData }) {
   const { t } = useI18n()
-  const { totalBudget, totalUsed, models } = data
+  const totalBudget = data?.totalBudget ?? 0
+  const totalUsed = data?.totalUsed ?? 0
+  const models = Array.isArray(data?.models) ? data.models : []
   const remaining = Math.max(0, totalBudget - totalUsed)
   const remainingPct = totalBudget > 0 ? formatPercent(remaining / totalBudget) : '0%'
   const usedPct = totalBudget > 0 ? Math.min(100, (totalUsed / totalBudget) * 100) : 0

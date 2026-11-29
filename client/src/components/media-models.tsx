@@ -172,7 +172,7 @@ export function MediaModelsView({ modality }: { modality: 'image' | 'video' | 'a
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['media'] }),
   })
 
-  const models = data?.models ?? []
+  const models = Array.isArray(data?.models) ? data.models : Array.isArray(data) ? (data as MediaModel[]) : []
   const groups = groupMedia(models.filter(m => m.modality === modality))
   const sttGroups = groupMedia(models.filter(m => m.modality === 'transcription'))
   // Every models tab shares one title; the tab bar above says which set you are
@@ -210,12 +210,12 @@ export function MediaModelsView({ modality }: { modality: 'image' | 'video' | 'a
           {t('models.mediaHint')} <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">{endpoint}</code>
         </p>
 
-        {usage && usage.models.length > 0 && (
+        {Boolean(usage?.models?.length) && (
           <UsageSummaryCard
             unit="requests"
-            total={usage.totalRequestsMonth}
-            requestsToday={usage.totalRequestsToday}
-            rows={usage.models.map(m => ({
+            total={usage!.totalRequestsMonth}
+            requestsToday={usage!.totalRequestsToday}
+            rows={usage!.models.map(m => ({
               label: m.displayName,
               platform: m.platform,
               // Two providers can serve the same model name (FLUX.1 on both
@@ -249,17 +249,17 @@ export function MediaModelsView({ modality }: { modality: 'image' | 'video' | 'a
             {t('models.sttHint')} <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">/v1/audio/transcriptions</code>
           </p>
 
-          {sttUsage && sttUsage.models.length > 0 && (
+          {Boolean(sttUsage?.models?.length) && (
             <UsageSummaryCard
-              rows={sttUsage.models.map(m => ({
+              rows={sttUsage!.models.map(m => ({
                 label: m.displayName,
                 platform: m.platform,
                 quotaLabel: [m.platform, m.quotaLabel].filter(Boolean).join(' · '),
                 amount: m.requestsMonth,
                 requestsToday: m.requestsToday,
               }))}
-              total={sttUsage.totalRequestsMonth}
-              requestsToday={sttUsage.totalRequestsToday}
+              total={sttUsage!.totalRequestsMonth}
+              requestsToday={sttUsage!.totalRequestsToday}
               unit="requests"
             />
           )}

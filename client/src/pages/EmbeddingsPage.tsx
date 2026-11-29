@@ -191,7 +191,7 @@ export default function EmbeddingsPage() {
     },
   })
 
-  const families = localFamilies ?? data?.families ?? []
+  const families = localFamilies ?? (Array.isArray(data?.families) ? data.families : [])
   const defaultFamily = localDefault ?? data?.defaultFamily ?? ''
   const hasChanges = localFamilies !== null || localDefault !== null
 
@@ -261,12 +261,12 @@ export default function EmbeddingsPage() {
           {t('embeddings.autoDescription')}
         </p>
 
-        {usage && usage.families.length > 0 && (
+        {Boolean(usage?.families?.length) && (
           <UsageSummaryCard
             unit="tokens"
-            total={usage.totalTokensMonth ?? 0}
-            requestsToday={usage.totalRequestsToday ?? 0}
-            rows={usage.families.map(f => ({
+            total={usage!.totalTokensMonth ?? 0}
+            requestsToday={usage!.totalRequestsToday ?? 0}
+            rows={usage!.families.map(f => ({
               label: f.family,
               platform: f.platform ?? null,
               quotaLabel: f.quotaLabel ?? null,
