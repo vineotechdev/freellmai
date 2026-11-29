@@ -47,7 +47,7 @@ export function getBackendBaseUrl(): string {
 
   // When loaded on production frontend domain ai.polarlist.in, route directly to the backend API
   if (typeof window !== 'undefined' && window.location.hostname === 'ai.polarlist.in') {
-    return 'https://polaraimodel.polarlist.in';
+    return 'https://polardata.polarlist.in/polaraiv1';
   }
 
   return '';

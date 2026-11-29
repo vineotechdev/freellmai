@@ -2,15 +2,15 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://polaraimodel.polarlist.in/api/$1"
+      "destination": "https://polardata.polarlist.in/polaraiv1/api/$1"
     },
     {
       "source": "/v1/(.*)",
-      "destination": "https://polaraimodel.polarlist.in/v1/$1"
+      "destination": "https://polardata.polarlist.in/polaraiv1/v1/$1"
     },
     {
       "source": "/v1beta/(.*)",
-      "destination": "https://polaraimodel.polarlist.in/v1beta/$1"
+      "destination": "https://polardata.polarlist.in/polaraiv1/v1beta/$1"
     },
     {
       "source": "/(.*)",
