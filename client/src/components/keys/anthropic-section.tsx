@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { apiFetch } from '@/lib/api'
+import { apiFetch, getApiUrl } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useI18n } from '@/i18n'
@@ -25,10 +25,14 @@ export function AnthropicSection() {
   const queryClient = useQueryClient()
 
   // Anthropic clients append `/v1/messages` to the base URL, so they want the
-  // bare origin (OpenAI clients use origin + /v1, shown in the key section).
-  const origin = import.meta.env.DEV
-    ? `http://${window.location.hostname}:${__SERVER_PORT__}`
-    : window.location.origin
+  // bare backend origin (OpenAI clients use origin + /v1, shown in the key section).
+  const origin = getApiUrl('').replace(/\/+$/, '')
+
+  const { data: keyData } = useQuery<{ apiKey?: string }>({
+    queryKey: ['unified-key'],
+    queryFn: () => apiFetch('/api/settings/api-key'),
+  })
+  const unifiedKey = keyData?.apiKey || 'YOUR_EXISTING_UNIFIED_API_KEY'
 
   const { data: mapData } = useQuery<{ map: AnthropicMap }>({
     queryKey: ['anthropic-map'],
@@ -68,8 +72,22 @@ export function AnthropicSection() {
         <span className="text-muted-foreground">{t('keys.anthropicBaseUrl')}</span>
         <code className="font-mono break-all">{origin}</code>
         <span className="text-muted-foreground">{t('keys.anthropicAuth')}</span>
-        <code className="font-mono">x-api-key</code>
+        <code className="font-mono">x-api-key / Authorization: Bearer</code>
       </div>
+
+      <details className="mb-4 rounded-xl border bg-muted/40 p-3">
+        <summary className="cursor-pointer select-none text-xs font-medium">Claude Code CLI Setup</summary>
+        <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11px] leading-relaxed select-all">
+          <code>{`# PolarData AI - Claude Code
+export ANTHROPIC_BASE_URL="${origin}"
+export ANTHROPIC_AUTH_TOKEN="${unifiedKey}"
+
+unset ANTHROPIC_API_KEY
+unset OPENROUTER_API_KEY
+
+export CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`}</code>
+        </pre>
+      </details>
 
       <div className="space-y-2">
         {FAMILY_ORDER.map(({ key, labelKey }) => (
