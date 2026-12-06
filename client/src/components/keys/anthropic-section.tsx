@@ -76,17 +76,52 @@ export function AnthropicSection() {
       </div>
 
       <details className="mb-4 rounded-xl border bg-muted/40 p-3">
-        <summary className="cursor-pointer select-none text-xs font-medium">Claude Code CLI Setup</summary>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11px] leading-relaxed select-all">
-          <code>{`# PolarData AI - Claude Code
+        <summary className="cursor-pointer select-none text-xs font-medium">Claude Code CLI Setup (macOS / Linux / Windows / JSON)</summary>
+        <div className="mt-3 space-y-3">
+          <div>
+            <div className="mb-1 text-[11px] font-medium text-muted-foreground">macOS / Linux (<code>nano ~/.zshrc</code>)</div>
+            <pre className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11px] leading-relaxed select-all">
+              <code>{`# 1. Open ~/.zshrc:  nano ~/.zshrc
+# 2. Paste these lines at the bottom, then press Ctrl+O, Enter, Ctrl+X:
 export ANTHROPIC_BASE_URL="${origin}"
 export ANTHROPIC_AUTH_TOKEN="${unifiedKey}"
-
 unset ANTHROPIC_API_KEY
 unset OPENROUTER_API_KEY
+export CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000
 
-export CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`}</code>
-        </pre>
+# 3. Reload & restart Claude Code:
+source ~/.zshrc && claude`}</code>
+            </pre>
+          </div>
+
+          <div>
+            <div className="mb-1 text-[11px] font-medium text-muted-foreground">Windows (PowerShell)</div>
+            <pre className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11px] leading-relaxed select-all">
+              <code>{`# Run in PowerShell (or add to: notepad $PROFILE):
+$env:ANTHROPIC_BASE_URL="${origin}"
+$env:ANTHROPIC_AUTH_TOKEN="${unifiedKey}"
+Remove-Item Env:ANTHROPIC_API_KEY -ErrorAction SilentlyContinue
+Remove-Item Env:OPENROUTER_API_KEY -ErrorAction SilentlyContinue
+$env:CLAUDE_CODE_AUTO_COMPACT_WINDOW="200000"
+
+# Restart Claude Code:
+claude`}</code>
+            </pre>
+          </div>
+
+          <div>
+            <div className="mb-1 text-[11px] font-medium text-muted-foreground">Claude Settings JSON (<code>~/.claude/settings.json</code>)</div>
+            <pre className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11px] leading-relaxed select-all">
+              <code>{`{
+  "env": {
+    "ANTHROPIC_BASE_URL": "${origin}",
+    "ANTHROPIC_AUTH_TOKEN": "${unifiedKey}",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000"
+  }
+}`}</code>
+            </pre>
+          </div>
+        </div>
       </details>
 
       <div className="space-y-3">
