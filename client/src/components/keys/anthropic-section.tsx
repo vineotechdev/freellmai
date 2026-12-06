@@ -89,15 +89,15 @@ export CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`}</code>
         </pre>
       </details>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {FAMILY_ORDER.map(({ key, labelKey }) => (
-          <div key={key} className="flex items-center gap-3">
+          <div key={key} className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="w-40 text-xs font-medium shrink-0">{t(labelKey)}</span>
             <Select
               value={draft?.[key] ?? 'auto'}
               onValueChange={(v) => setDraft(d => (d ? { ...d, [key]: v } : d))}
             >
-              <SelectTrigger className="w-[320px] max-w-full"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-[260px] max-w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="auto">{t('keys.anthropicAuto')}</SelectItem>
                 {/* Keep a currently-pinned-but-now-disabled model selectable. */}
@@ -109,6 +109,13 @@ export CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`}</code>
                 ))}
               </SelectContent>
             </Select>
+            <input
+              type="text"
+              value={draft?.[key] ?? 'auto'}
+              onChange={(e) => setDraft(d => (d ? { ...d, [key]: e.target.value } : d))}
+              placeholder="e.g. nvidia/llama-3.1-nemotron-70b-instruct"
+              className="flex-1 min-w-[220px] rounded-md border bg-background px-2.5 py-1.5 font-mono text-xs outline-none focus:ring-1 focus:ring-ring"
+            />
           </div>
         ))}
       </div>
