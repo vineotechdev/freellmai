@@ -23,7 +23,7 @@ export function isSuperAdminFromToken(): boolean {
     const parts = token.split('.')
     if (parts.length !== 3) return false
     const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')))
-    return Boolean(payload?.is_super_admin)
+    return Boolean(payload?.is_super_admin || payload?.role === 'super_admin')
   } catch {
     return false
   }
