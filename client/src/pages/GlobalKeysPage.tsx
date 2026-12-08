@@ -34,8 +34,17 @@ export default function GlobalKeysPage() {
   const isSuperAdmin = isSuperAdminFromToken()
 
   const [platform, setPlatform] = useState('google')
+  const [providerSearch, setProviderSearch] = useState('')
+  const [keySearch, setKeySearch] = useState('')
   const [label, setLabel] = useState('')
+  const [accountId, setAccountId] = useState('')
   const [apiKey, setApiKey] = useState('')
+
+  const filteredPlatforms = PLATFORMS.filter(
+    (p) =>
+      p.label.toLowerCase().includes(providerSearch.toLowerCase()) ||
+      p.value.toLowerCase().includes(providerSearch.toLowerCase()),
+  )
 
   const { data: keys = [], isLoading } = useQuery<GlobalKeyItem[]>({
     queryKey: ['global-keys'],
@@ -43,14 +52,26 @@ export default function GlobalKeysPage() {
     enabled: isSuperAdmin,
   })
 
+  const filteredKeys = keys.filter(
+    (k) =>
+      k.label.toLowerCase().includes(keySearch.toLowerCase()) ||
+      k.platform.toLowerCase().includes(keySearch.toLowerCase()),
+  )
+
   const createKey = useMutation({
-    mutationFn: () =>
-      apiFetch('/api/global-keys', {
+    mutationFn: () => {
+      const finalKey =
+        platform === 'cloudflare' && accountId.trim()
+          ? `${accountId.trim()}:${apiKey.trim()}`
+          : apiKey.trim()
+      return apiFetch('/api/global-keys', {
         method: 'POST',
-        body: JSON.stringify({ platform, label: label.trim() || undefined, key: apiKey.trim() }),
-      }),
+        body: JSON.stringify({ platform, label: label.trim() || undefined, key: finalKey }),
+      })
+    },
     onSuccess: () => {
       setLabel('')
+      setAccountId('')
       setApiKey('')
       queryClient.invalidateQueries({ queryKey: ['global-keys'] })
     },
@@ -90,31 +111,54 @@ export default function GlobalKeysPage() {
         <h2 className="text-sm font-medium flex items-center gap-2">
           <Plus className="size-4" /> Add Global Key
         </h2>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input
+            value={providerSearch}
+            onChange={(e) => {
+              const q = e.target.value
+              setProviderSearch(q)
+              const first = PLATFORMS.find(
+                (p) =>
+                  p.label.toLowerCase().includes(q.toLowerCase()) ||
+                  p.value.toLowerCase().includes(q.toLowerCase()),
+              )
+              if (first) setPlatform(first.value)
+            }}
+            placeholder="Search provider (e.g. cloudflare, nvidia, google)..."
+          />
           <select
             value={platform}
             onChange={(e) => setPlatform(e.target.value)}
             className="rounded-lg border bg-background px-3 py-2 text-sm"
           >
-            {PLATFORMS.map((p) => (
+            {filteredPlatforms.map((p) => (
               <option key={p.value} value={p.value}>{p.label}</option>
             ))}
           </select>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
           <Input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             placeholder="Label (optional)"
           />
+          {platform === 'cloudflare' && (
+            <Input
+              value={accountId}
+              onChange={(e) => setAccountId(e.target.value)}
+              placeholder="Cloudflare Account / Worker ID"
+            />
+          )}
           <Input
             type="password"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            placeholder="API Key"
+            placeholder={platform === 'cloudflare' ? 'Cloudflare API Token' : 'API Key'}
           />
         </div>
         <Button
           size="sm"
-          disabled={!apiKey.trim() || createKey.isPending}
+          disabled={!apiKey.trim() || (platform === 'cloudflare' && !accountId.trim()) || createKey.isPending}
           onClick={() => createKey.mutate()}
         >
           {createKey.isPending ? 'Adding...' : 'Add Global Key'}
@@ -122,16 +166,24 @@ export default function GlobalKeysPage() {
       </section>
 
       <section className="rounded-3xl border bg-card p-5 space-y-3">
-        <h2 className="text-sm font-medium flex items-center gap-2">
-          <Globe className="size-4" /> Configured Global Keys ({keys.length})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-medium flex items-center gap-2">
+            <Globe className="size-4" /> Configured Global Keys ({filteredKeys.length})
+          </h2>
+          <Input
+            value={keySearch}
+            onChange={(e) => setKeySearch(e.target.value)}
+            placeholder="Filter keys by provider or label..."
+            className="max-w-xs"
+          />
+        </div>
         {isLoading ? (
           <p className="text-xs text-muted-foreground">Loading...</p>
-        ) : keys.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No global keys configured yet.</p>
+        ) : filteredKeys.length === 0 ? (
+          <p className="text-xs text-muted-foreground">No global keys match.</p>
         ) : (
           <div className="divide-y">
-            {keys.map((k) => (
+            {filteredKeys.map((k) => (
               <div key={k.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <div className="text-sm font-medium">
