@@ -75,7 +75,6 @@ const navItems = [
   { to: '/models', labelKey: 'nav.models' },
   { to: '/playground', labelKey: 'nav.playground' },
   { to: '/keys', labelKey: 'nav.keys' },
-  ...(isSuperAdminFromToken() ? [{ to: '/global-keys', labelKey: 'Global Keys' }] : []),
   { to: '/agents', labelKey: 'nav.agents' },
   { to: '/analytics', labelKey: 'nav.analytics' },
   { to: '/premium', labelKey: 'nav.premium' },
@@ -345,7 +344,7 @@ function Navbar() {
             className="ms-10 hidden items-center gap-6 md:flex"
             style={isDesktopApp ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
           >
-            {navItems.map((item) => {
+            {(isSuperAdminFromToken() ? [...navItems.slice(0, 3), { to: '/global-keys', labelKey: 'Global Keys' }, ...navItems.slice(3)] : navItems).map((item) => {
               const menu = navMenus[item.to]
               return menu ? (
                 // Split control: the label navigates, the chevron reveals the
@@ -424,7 +423,7 @@ function Navbar() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
                 <DropdownMenuGroup>
-                  {navItems.map((item) => {
+                  {(isSuperAdminFromToken() ? [...navItems.slice(0, 3), { to: '/global-keys', labelKey: 'Global Keys' }, ...navItems.slice(3)] : navItems).map((item) => {
                     const menu = navMenus[item.to]
                     return menu ? (
                       <DropdownMenuSub key={item.to}>

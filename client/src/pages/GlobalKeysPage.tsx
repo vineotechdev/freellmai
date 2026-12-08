@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ShieldAlert, Plus, Trash2, Globe } from 'lucide-react'
-import { apiFetch } from '@/lib/api'
+import { apiFetch, getToken } from '@/lib/api'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,7 +19,7 @@ interface GlobalKeyItem {
 
 export function isSuperAdminFromToken(): boolean {
   try {
-    const token = localStorage.getItem('freellmapi_token') || ''
+    const token = getToken() || ''
     const parts = token.split('.')
     if (parts.length !== 3) return false
     const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')))
