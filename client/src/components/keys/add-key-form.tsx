@@ -47,7 +47,7 @@ export function AddKeyForm({ onSuccess, initialPlatform }: { onSuccess: (offer?:
   // holding five Groq keys reopened this dialog five times. Off by default: the
   // single-key field masks what you type, and a textarea cannot.
   const [several, setSeveral] = useState(false)
-  const [isUniversal, setIsUniversal] = useState(true)
+  const [isUniversal, setIsUniversal] = useState(false)
 
   const { data: companySettings } = useQuery<{
     motherId: string;
